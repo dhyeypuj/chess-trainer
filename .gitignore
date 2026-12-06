@@ -1,0 +1,64 @@
+# Dependencies & package managers
+node_modules/
+.pnpm-store/
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Build & distribution outputs
+dist/
+build/
+out/
+target/
+bin/
+obj/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases & user data
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+
+# Chess engines, large datasets, opening books & Syzygy tablebases
+/engines/
+stockfish.exe
+stockfish-*.exe
+stockfish*.zip
+stockfish*.tar*
+*.exe
+*.bin
+*.csv.zst
+*.pgn.zst
+*.scid*
+*.si4
+*.si5
+*.rtbw
+*.rtbz
+/tablebases/
+/datasets/
+
+# Logs & test artifacts
+/logs/
+*.log
+coverage/
+playwright-report/
+test-results/
+.playwright-mcp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
