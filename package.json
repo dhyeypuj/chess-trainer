@@ -1,0 +1,28 @@
+{
+  "name": "chess-trainer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "npm -w @chess-trainer/desktop run copy-stockfish",
+    "dev": "npm -w @chess-trainer/desktop run dev",
+    "build": "npm -w @chess-trainer/chess-core run build && npm -w @chess-trainer/desktop run build",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "playwright test -c tests/e2e/playwright.config.ts",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "tauri:dev": "npm -w @chess-trainer/desktop run tauri:dev",
+    "tauri:build": "npm -w @chess-trainer/desktop run tauri:build"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@tauri-apps/cli": "^2.13.0",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

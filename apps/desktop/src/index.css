@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+/* Preserve exact 1:1 square sizing and SVG coordinate geometry for chessground */
+[data-testid="chess-board"] .cg-wrap {
+  width: 100%;
+  height: 100%;
+  box-sizing: content-box;
+  position: relative;
+  display: block;
+}
+
+[data-testid="chess-board"] cg-board {
+  width: 100%;
+  height: 100%;
+}
+
+[data-testid="chess-board"] svg.cg-shapes,
+[data-testid="chess-board"] svg.cg-shapes-below {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+}

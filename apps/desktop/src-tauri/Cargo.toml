@@ -1,0 +1,16 @@
+[package]
+name = "chess-trainer"
+version = "0.1.0"
+description = "Local-first Chess Trainer desktop application"
+authors = ["Chess Trainer"]
+edition = "2021"
+
+[lib]
+name = "chess_trainer_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
