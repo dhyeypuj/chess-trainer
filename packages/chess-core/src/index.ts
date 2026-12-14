@@ -102,3 +102,19 @@ export type { ConversionDrill } from './coach/conversionDrills.js';
 export { explainMove } from './coach/explainer.js';
 export type { MoveExplanation } from './coach/explainer.js';
 export { flipFenTurnForThreat } from './coach/threat.js';
+
+// Phase 3: Game Review classifier, accuracy, phase & clock coaching
+export {
+  calculateGameAccuracy,
+  classifyMove,
+  detectGamePhase,
+  detectImpulseBlunder,
+  estimatePerformanceRating,
+  moveWinLossToAccuracy,
+  parseClockMs,
+} from './review/classifier.js';
+export type {
+  ClassifyMoveInput,
+  GamePhase,
+  MoveClassification,
+} from './review/classifier.js';

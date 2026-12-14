@@ -5,11 +5,12 @@ import { CoachPlayView } from './components/CoachPlayView';
 import { EnginePanel } from './components/EnginePanel';
 import { EvalBar } from './components/EvalBar';
 import { FenPgnControls } from './components/FenPgnControls';
+import { GameReviewView } from './components/GameReviewView';
 import { MoveTreePanel } from './components/MoveTreePanel';
 import { useTrainerStore } from './stores/useTrainerStore';
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<'analysis' | 'coach'>('analysis');
+  const [activeTab, setActiveTab] = useState<'analysis' | 'coach' | 'review'>('analysis');
   const initEngine = useTrainerStore((s) => s.initEngine);
   const disposeEngine = useTrainerStore((s) => s.disposeEngine);
 
@@ -58,12 +59,26 @@ export function App() {
             >
               Coach Play
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('review')}
+              data-testid="tab-review"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'review'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Game Review
+            </button>
           </div>
         </div>
       </header>
 
       {activeTab === 'coach' ? (
         <CoachPlayView />
+      ) : activeTab === 'review' ? (
+        <GameReviewView />
       ) : (
         <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-5 lg:flex-row lg:items-start">
           <div className="flex shrink-0 items-stretch justify-center gap-3">
