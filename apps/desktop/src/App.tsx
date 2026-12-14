@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { CHESS_CORE_VERSION } from '@chess-trainer/chess-core';
 import { ChessBoard } from './components/ChessBoard';
+import { CoachPlayView } from './components/CoachPlayView';
 import { EnginePanel } from './components/EnginePanel';
 import { EvalBar } from './components/EvalBar';
 import { FenPgnControls } from './components/FenPgnControls';
@@ -8,6 +9,7 @@ import { MoveTreePanel } from './components/MoveTreePanel';
 import { useTrainerStore } from './stores/useTrainerStore';
 
 export function App() {
+  const [activeTab, setActiveTab] = useState<'analysis' | 'coach'>('analysis');
   const initEngine = useTrainerStore((s) => s.initEngine);
   const disposeEngine = useTrainerStore((s) => s.disposeEngine);
 
@@ -27,27 +29,55 @@ export function App() {
               Chess Trainer
             </h1>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-              Phase 1 · chess-core v{CHESS_CORE_VERSION}
+              Phase 2 · chess-core v{CHESS_CORE_VERSION}
             </span>
           </div>
-          <span className="text-xs text-slate-400">
-            Interactive Board &amp; Stockfish WASM Analysis
-          </span>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveTab('analysis')}
+              data-testid="tab-analysis"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'analysis'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Analysis Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('coach')}
+              data-testid="tab-coach"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'coach'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Coach Play
+            </button>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-5 lg:flex-row lg:items-start">
-        <div className="flex shrink-0 items-stretch justify-center gap-3">
-          <EvalBar />
-          <ChessBoard />
-        </div>
+      {activeTab === 'coach' ? (
+        <CoachPlayView />
+      ) : (
+        <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-5 lg:flex-row lg:items-start">
+          <div className="flex shrink-0 items-stretch justify-center gap-3">
+            <EvalBar />
+            <ChessBoard />
+          </div>
 
-        <div className="flex min-w-0 flex-1 flex-col gap-4">
-          <EnginePanel />
-          <MoveTreePanel />
-          <FenPgnControls />
-        </div>
-      </main>
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <EnginePanel />
+            <MoveTreePanel />
+            <FenPgnControls />
+          </div>
+        </main>
+      )}
     </div>
   );
 }

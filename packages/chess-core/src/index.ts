@@ -85,3 +85,20 @@ export type {
   PgnParseResult,
   VariationNode,
 } from './tree/types.js';
+
+// Phase 2: Coach Play, adaptive Elo, threat detection & deterministic explainer
+export {
+  clampElo,
+  computeAdaptiveSearchParams,
+  selectAdaptiveMove,
+} from './coach/adaptiveElo.js';
+export type {
+  AdaptiveMoveCandidate,
+  AdaptiveSearchParams,
+  OpponentPersona,
+} from './coach/adaptiveElo.js';
+export { CONVERSION_DRILLS } from './coach/conversionDrills.js';
+export type { ConversionDrill } from './coach/conversionDrills.js';
+export { explainMove } from './coach/explainer.js';
+export type { MoveExplanation } from './coach/explainer.js';
+export { flipFenTurnForThreat } from './coach/threat.js';
