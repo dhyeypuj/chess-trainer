@@ -7,10 +7,15 @@ import { EvalBar } from './components/EvalBar';
 import { FenPgnControls } from './components/FenPgnControls';
 import { GameReviewView } from './components/GameReviewView';
 import { MoveTreePanel } from './components/MoveTreePanel';
+import { OpeningsEndgameView } from './components/OpeningsEndgameView';
+import { StudiesVisionHubView } from './components/StudiesVisionHubView';
+import { TacticsWoodpeckerView } from './components/TacticsWoodpeckerView';
 import { useTrainerStore } from './stores/useTrainerStore';
 
+type AppTab = 'analysis' | 'coach' | 'review' | 'tactics' | 'openings' | 'studies';
+
 export function App() {
-  const [activeTab, setActiveTab] = useState<'analysis' | 'coach' | 'review'>('analysis');
+  const [activeTab, setActiveTab] = useState<AppTab>('analysis');
   const initEngine = useTrainerStore((s) => s.initEngine);
   const disposeEngine = useTrainerStore((s) => s.disposeEngine);
 
@@ -30,7 +35,7 @@ export function App() {
               Chess Trainer
             </h1>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-              Phase 2 · chess-core v{CHESS_CORE_VERSION}
+              Phase 4 · chess-core v{CHESS_CORE_VERSION}
             </span>
           </div>
 
@@ -71,6 +76,42 @@ export function App() {
             >
               Game Review
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('tactics')}
+              data-testid="tab-tactics"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'tactics'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Tactics &amp; Woodpecker
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('openings')}
+              data-testid="tab-openings"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'openings'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Openings &amp; Endgames
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('studies')}
+              data-testid="tab-studies"
+              className={`rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                activeTab === 'studies'
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-700 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              Studies &amp; Vision
+            </button>
           </div>
         </div>
       </header>
@@ -79,6 +120,12 @@ export function App() {
         <CoachPlayView />
       ) : activeTab === 'review' ? (
         <GameReviewView />
+      ) : activeTab === 'tactics' ? (
+        <TacticsWoodpeckerView />
+      ) : activeTab === 'openings' ? (
+        <OpeningsEndgameView />
+      ) : activeTab === 'studies' ? (
+        <StudiesVisionHubView />
       ) : (
         <main className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-5 lg:flex-row lg:items-start">
           <div className="flex shrink-0 items-stretch justify-center gap-3">

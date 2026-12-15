@@ -118,3 +118,33 @@ export type {
   GamePhase,
   MoveClassification,
 } from './review/classifier.js';
+
+// Phase 4: SRS, Woodpecker, Openings, Endgames, Studies & Board Vision
+export {
+  createInitialSrsCard,
+  isSrsCardDue,
+  scheduleSrsReview,
+} from './training/srs.js';
+export type { SrsCardState } from './training/srs.js';
+export { computeWoodpeckerCycleStats } from './training/woodpecker.js';
+export type {
+  WoodpeckerAttempt,
+  WoodpeckerCycleStats,
+} from './training/woodpecker.js';
+export {
+  detectOpeningFromMoves,
+  ECO_OPENINGS,
+} from './training/openings.js';
+export type { EcoOpeningEntry } from './training/openings.js';
+export {
+  ENDGAME_CURRICULUM,
+  evaluateTablebaseGuard,
+} from './training/endgames.js';
+export type { EndgameDrillItem, TablebaseWdl } from './training/endgames.js';
+export { PUBLIC_DOMAIN_STUDIES } from './training/studies.js';
+export type { BookStudyItem } from './training/studies.js';
+export {
+  generateRandomSquare,
+  isLightSquare,
+  shortestKnightDistance,
+} from './training/vision.js';
