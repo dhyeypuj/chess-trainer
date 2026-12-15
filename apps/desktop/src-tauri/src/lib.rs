@@ -87,6 +87,23 @@ async fn import_lichess_games(
     db::list_games(&conn, 50).map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+fn export_db_backup(app: tauri::AppHandle, dest_path: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let src = dir.join("chess_trainer.db");
+    std::fs::copy(&src, &dest_path).map_err(|e| format!("Backup failed: {e}"))?;
+    Ok(())
+}
+
+#[tauri::command]
+fn import_db_backup(app: tauri::AppHandle, src_path: String) -> Result<(), String> {
+    let dir = app.path().app_data_dir().map_err(|e| e.to_string())?;
+    let _ = std::fs::create_dir_all(&dir);
+    let dest = dir.join("chess_trainer.db");
+    std::fs::copy(&src_path, &dest).map_err(|e| format!("Restore failed: {e}"))?;
+    Ok(())
+}
+
 fn resolve_db_path(app: &tauri::App) -> PathBuf {
     if let Ok(dir) = app.path().app_data_dir() {
         let _ = std::fs::create_dir_all(&dir);
@@ -118,6 +135,8 @@ pub fn run() {
             save_game_review,
             import_chesscom_games,
             import_lichess_games,
+            export_db_backup,
+            import_db_backup,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

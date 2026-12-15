@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { CHESS_CORE_VERSION } from '@chess-trainer/chess-core';
+import { CHESS_CORE_VERSION, isValidStandardFen } from '@chess-trainer/chess-core';
 import { ChessBoard } from './components/ChessBoard';
 import { CoachPlayView } from './components/CoachPlayView';
+import { CommandPalette, type CommandItem } from './components/CommandPalette';
 import { EnginePanel } from './components/EnginePanel';
 import { EvalBar } from './components/EvalBar';
 import { FenPgnControls } from './components/FenPgnControls';
@@ -16,8 +17,17 @@ type AppTab = 'analysis' | 'coach' | 'review' | 'tactics' | 'openings' | 'studie
 
 export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('analysis');
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [clipboardFen, setClipboardFen] = useState<string | null>(null);
+
   const initEngine = useTrainerStore((s) => s.initEngine);
   const disposeEngine = useTrainerStore((s) => s.disposeEngine);
+  const stepBackward = useTrainerStore((s) => s.stepBackward);
+  const stepForward = useTrainerStore((s) => s.stepForward);
+  const goToStart = useTrainerStore((s) => s.goToStart);
+  const goToEnd = useTrainerStore((s) => s.goToEnd);
+  const flipBoard = useTrainerStore((s) => s.flipBoard);
+  const loadFen = useTrainerStore((s) => s.loadFen);
 
   useEffect(() => {
     initEngine();
@@ -26,8 +36,93 @@ export function App() {
     };
   }, [initEngine, disposeEngine]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen((o) => !o);
+        return;
+      }
+      if (e.key === 'Escape' && paletteOpen) {
+        setPaletteOpen(false);
+        return;
+      }
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+      if (activeTab === 'analysis') {
+        if (e.key === 'ArrowLeft') stepBackward();
+        else if (e.key === 'ArrowRight') stepForward();
+        else if (e.key === 'Home') goToStart();
+        else if (e.key === 'End') goToEnd();
+        else if (e.key.toLowerCase() === 'f') flipBoard();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeTab, paletteOpen, stepBackward, stepForward, goToStart, goToEnd, flipBoard]);
+
+  useEffect(() => {
+    const checkClipboard = async () => {
+      try {
+        if (!navigator.clipboard?.readText) return;
+        const text = (await navigator.clipboard.readText()).trim();
+        if (text && isValidStandardFen(text)) {
+          setClipboardFen(text);
+        }
+      } catch {
+        // Ignore clipboard permission denials
+      }
+    };
+    window.addEventListener('focus', checkClipboard);
+    return () => window.removeEventListener('focus', checkClipboard);
+  }, []);
+
+  const commands: CommandItem[] = [
+    { id: 'tab-analysis', label: 'Go to Analysis Studio', hint: 'Board', action: () => setActiveTab('analysis') },
+    { id: 'tab-coach', label: 'Go to Coach Play', hint: 'Sparring', action: () => setActiveTab('coach') },
+    { id: 'tab-review', label: 'Go to Game Review & Importer', hint: 'Chess.com/Lichess', action: () => setActiveTab('review') },
+    { id: 'tab-tactics', label: 'Go to Tactics & Woodpecker', hint: 'SRS/Cycles', action: () => setActiveTab('tactics') },
+    { id: 'tab-openings', label: 'Go to Openings & Endgames', hint: 'ECO/Syzygy', action: () => setActiveTab('openings') },
+    { id: 'tab-studies', label: 'Go to Studies & Vision', hint: 'Books/Drills', action: () => setActiveTab('studies') },
+  ];
+
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
+      <CommandPalette
+        open={paletteOpen}
+        onClose={() => setPaletteOpen(false)}
+        commands={commands}
+      />
+
+      {clipboardFen && (
+        <div className="border-b border-emerald-500/30 bg-emerald-950/60 px-6 py-2 text-xs text-emerald-200">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2">
+            <span>FEN detected in clipboard: <code className="font-mono">{clipboardFen}</code></span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('analysis');
+                  loadFen(clipboardFen);
+                  setClipboardFen(null);
+                }}
+                className="rounded bg-emerald-600 px-2.5 py-1 font-medium text-white hover:bg-emerald-500"
+              >
+                Load in Board
+              </button>
+              <button
+                type="button"
+                onClick={() => setClipboardFen(null)}
+                className="rounded border border-slate-700 px-2 py-1 text-slate-300"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       <header className="border-b border-slate-800/80 bg-slate-900/60 px-6 py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
           <div className="flex items-center gap-3">
@@ -35,7 +130,7 @@ export function App() {
               Chess Trainer
             </h1>
             <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
-              Phase 4 · chess-core v{CHESS_CORE_VERSION}
+              Phase 5 · chess-core v{CHESS_CORE_VERSION}
             </span>
           </div>
 
