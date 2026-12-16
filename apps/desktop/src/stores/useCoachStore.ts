@@ -124,7 +124,7 @@ function getOrCreateCoachAdapter(
   if (!coachAdapter) {
     coachAdapter = new WasmUciAdapter();
     coachAdapter.onStatus(onStatus);
-    void coachAdapter.init();
+    void coachAdapter.init().catch(() => {});
   }
   return coachAdapter;
 }

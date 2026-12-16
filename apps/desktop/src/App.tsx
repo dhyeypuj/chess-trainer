@@ -19,6 +19,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<AppTab>('analysis');
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [clipboardFen, setClipboardFen] = useState<string | null>(null);
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
 
   const initEngine = useTrainerStore((s) => s.initEngine);
   const disposeEngine = useTrainerStore((s) => s.disposeEngine);
@@ -86,6 +87,28 @@ export function App() {
     { id: 'tab-openings', label: 'Go to Openings & Endgames', hint: 'ECO/Syzygy', action: () => setActiveTab('openings') },
     { id: 'tab-studies', label: 'Go to Studies & Vision', hint: 'Books/Drills', action: () => setActiveTab('studies') },
   ];
+
+  const handleBackupDb = async () => {
+    try {
+      const tauriInvoke = (
+        window as unknown as {
+          __TAURI_INTERNALS__?: {
+            invoke?: <T>(cmd: string, args?: unknown) => Promise<T>;
+          };
+        }
+      ).__TAURI_INTERNALS__?.invoke;
+      if (!tauriInvoke) {
+        setBackupStatus('SQLite backup/restore is available in the Tauri desktop app.');
+        return;
+      }
+      const destPath = window.prompt('Enter backup file path:', 'chess_trainer_backup.db');
+      if (!destPath) return;
+      await tauriInvoke('export_db_backup', { destPath });
+      setBackupStatus(`Backup saved to ${destPath}`);
+    } catch (err) {
+      setBackupStatus(`Backup failed: ${String(err)}`);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-100">
@@ -207,9 +230,35 @@ export function App() {
             >
               Studies &amp; Vision
             </button>
+            <button
+              type="button"
+              onClick={handleBackupDb}
+              data-testid="backup-db-btn"
+              className="rounded-md border border-slate-700 px-2.5 py-1.5 text-xs font-medium text-slate-300 hover:bg-slate-800"
+            >
+              Backup DB
+            </button>
           </div>
         </div>
       </header>
+
+      {backupStatus && (
+        <div
+          className="border-b border-slate-800 bg-slate-900/80 px-6 py-1.5 text-xs text-slate-300"
+          data-testid="backup-status"
+        >
+          <div className="mx-auto flex max-w-7xl items-center justify-between">
+            <span>{backupStatus}</span>
+            <button
+              type="button"
+              onClick={() => setBackupStatus(null)}
+              className="text-slate-400 hover:text-white"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
 
       {activeTab === 'coach' ? (
         <CoachPlayView />
